@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b70"><meta name="description" content="QR Saathi vehicle and passenger safety app"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-192.png"><title>QR Saathi – Vehicle & Passenger Safety</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#172033;font-family:system-ui,Arial,sans-serif}header{background:linear-gradient(135deg,#123b70,#1769d2);color:#fff;padding:23px 18px}header b{letter-spacing:2px;font-size:13px}header h1{margin:7px 0 4px;font-size:26px}header p{margin:0;font-size:14px;opacity:.9}main{max-width:720px;margin:auto;padding:14px}.card{background:white;border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 5px 20px #1b376012}.muted{color:#667085;font-size:13px;line-height:1.5}.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.role{border:1px solid #d8e0eb;border-radius:13px;background:#fff;padding:15px 7px;text-align:center;color:#17345d;font-weight:750}.role span{display:block;font-size:25px;margin-bottom:6px}.role.active{background:#eaf1fb;border:2px solid #1769d2}.hidden{display:none!important}label{display:block;font-size:13px;font-weight:700;margin:11px 0 5px}input{width:100%;padding:12px;border:1px solid #ccd5e1;border-radius:10px;font:inherit}button,.btn{border:0;border-radius:11px;padding:12px 15px;background:#1769d2;color:#fff;font-weight:750;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}.secondary{background:#e8eef7;color:#17345d}.green{background:#168b50}.red{background:#b42318}.full{width:100%;margin-top:10px}.notice{padding:11px;background:#fff7e6;color:#805500;border-radius:10px;font-size:13px;line-height:1.5}.profile{padding:14px;background:#f6f8fb;border-radius:12px;margin-top:12px}.line{padding:9px 0;border-bottom:1px solid #e8edf3}.line:last-child{border:0}.helpline{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #edf0f5}.helpline a{color:#168b50;font-weight:800;text-decoration:none;white-space:nowrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.roles{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}footer{text-align:center;color:#667085;font-size:12px;padding:20px}
+@media print{body>*{display:none!important}body>main{display:block!important}body>main #admin{display:block!important}body>main #adminPanel{display:block!important}body>main #qrBatch{display:block!important;position:absolute;inset:0;background:#fff}#qrBatch .line{display:inline-block;width:45%;vertical-align:top;page-break-inside:avoid;padding:12px;border:1px solid #ddd;margin:8px}#qrBatch small{display:block;word-break:break-all}.print-one #qrBatch .line{display:none!important}.print-one #qrBatch .line.print-selected{display:inline-block!important}}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script></head><body>
+<header><b>QR SAATHI</b><h1>Vehicle & Passenger Safety</h1><p>वाहन पहचान • इमरजेंसी संपर्क • यात्री सुरक्षा</p></header>
+<main>
+<section class="card"><h2>लॉगिन का प्रकार चुनें</h2><p class="muted">तीनों के लिए अलग सेक्शन रहेगा। Admin लॉगिन केवल सिस्टम संचालक के लिए है।</p>
+<div class="roles">
+<button class="role active" data-role="customer"><span>👤</span>Customer Login</button>
+<button class="role" data-role="rider"><span>🛵</span>Rider Login</button>
+<button class="role" data-role="admin"><span>🔐</span>Admin Login</button>
+</div></section>
+
+<section id="customer" class="card">
+<h2>Customer Login</h2><p class="muted">QR स्कैन करने वाला यात्री/ग्राहक अपने मोबाइल नंबर से सत्यापन करके वाहन और साझा की गई संपर्क जानकारी देख सकेगा।</p>
+<label>स्कैन किया गया QR ID</label><input id="customerQrid" placeholder="QR स्कैन करने पर ID यहाँ आएगी">
+<p class="muted">अगर QR स्कैन करके ऐप खुला है तो ID अपने-आप भर सकती है। OTP सत्यापन के बाद आप इस QR को अपने वाहन/प्रोफाइल से लिंक कर सकते हैं।</p><label>मोबाइल नंबर</label><input id="customerPhone" inputmode="numeric" placeholder="10 अंकों का मोबाइल नंबर">
+<button class="full" id="customerOtp">OTP भेजें</button>
+<div id="customerVerify" class="hidden"><label>SMS OTP</label><input id="customerCode" inputmode="numeric" placeholder="OTP डालें"><button class="full green" id="customerVerifyBtn">सत्यापित करें</button></div>
+<div id="customerResult" class="hidden profile"></div>
+<div id="claimForm" class="hidden profile">
+<h3>इस QR ID को अपने नाम से रजिस्टर करें</h3>
+<p class="muted">OTP सत्यापन के बाद ही QR ID लिंक करने का डेमो विकल्प खुलेगा।</p>
+<label>नाम</label><input id="claimName" placeholder="पूरा नाम">
+<label>वाहन नंबर</label><input id="claimVehicle" placeholder="UP32AB1234">
+<label>WhatsApp नंबर</label><input id="claimWhatsapp" inputmode="numeric" placeholder="10 अंक">
+<label>इमरजेंसी संपर्क का नाम</label><input id="claimEmName" placeholder="संपर्क व्यक्ति">
+<label>इमरजेंसी नंबर</label><input id="claimEmergency" inputmode="numeric" placeholder="10 अंक">
+<button class="full green" id="claimSave">इस QR ID को स्थायी प्रोफाइल से लिंक करें</button>
+</div>
+<div id="nearbyFuel" class="hidden profile">
+<h3>आस-पास पेट्रोल / CNG पंप</h3>
+<p class="muted">नीचे बटन दबाने पर Google Maps खुलेगा। Maps आपकी लोकेशन की अनुमति लेकर नज़दीकी पंप और रास्ता दिखा सकता है।</p>
+<div class="grid">
+<a class="btn full" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=petrol+pump+near+me">⛽ Near Petrol Pump</a>
+<a class="btn green full" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=CNG+pump+near+me">🟢 Near CNG Pump</a>
+</div>
+</div>
+</section>
+
+<section id="rider" class="card hidden">
+<h2>Rider Login</h2><p class="muted">राइडर अपने रजिस्टर्ड मोबाइल नंबर से लॉगिन करके अपनी प्रोफाइल और इमरजेंसी संपर्क की जानकारी देख सकेगा। प्रोफाइल में बदलाव Admin की मंजूरी से होंगे।</p>
+<label>रजिस्टर्ड मोबाइल नंबर</label><input id="riderPhone" inputmode="numeric" placeholder="राइडर का मोबाइल नंबर">
+<button class="full" id="riderOtp">OTP भेजें</button>
+<div id="riderVerify" class="hidden"><label>SMS OTP</label><input id="riderCode" inputmode="numeric" placeholder="OTP डालें"><button class="full green" id="riderVerifyBtn">सत्यापित करें</button></div>
+<div id="riderResult" class="hidden profile"></div>
+</section>
+
+<section id="admin" class="card hidden">
+<h2>Admin Login</h2><p class="muted">यह सेक्शन केवल QR Saathi संचालक के लिए है।</p>
+<p class="notice">Firebase से जुड़ा संस्करण। Admin लॉगिन Firebase Phone Authentication और Firestore में निर्धारित Admin भूमिका से होगा।</p><label>Admin Password / PIN</label><input id="adminPin" type="password" placeholder="Admin PIN">
+<button class="full" id="adminLogin">Admin लॉगिन</button>
+<div id="adminPanel" class="hidden">
+<div class="notice">डेमो मोड: PIN केवल स्क्रीन का नमूना है। वास्तविक Admin सुरक्षा के लिए सर्वर पर सुरक्षित लॉगिन और भूमिका-आधारित अनुमति जरूरी है।</div>
+<h3>नया राइडर रजिस्टर / जानकारी एडिट करें</h3>
+<div class="grid">
+<div><label>राइडर का नाम</label><input id="name" placeholder="पूरा नाम"></div><div><label>वाहन नंबर</label><input id="vehicle" placeholder="UP32AB1234"></div>
+<div><label>मोबाइल नंबर</label><input id="phone" inputmode="numeric" placeholder="10 अंक"></div><div><label>WhatsApp नंबर</label><input id="whatsapp" inputmode="numeric" placeholder="10 अंक"></div>
+<div><label>इमरजेंसी संपर्क का नाम</label><input id="emName" placeholder="संपर्क व्यक्ति"></div><div><label>इमरजेंसी नंबर</label><input id="emergency" inputmode="numeric" placeholder="10 अंक"></div>
+</div><button class="full green" id="save">राइडर की जानकारी सेव करें</button><p id="msg" class="muted"></p>
+<h3>QR कोड असाइनमेंट</h3><label>पहले से प्रिंट QR का यूनिक ID</label><input id="qrid" placeholder="जैसे QS00001"><button class="full secondary" id="assign">इस QR ID को मौजूदा राइडर से जोड़ें</button>
+<h3>पहले से QR स्टिकर जनरेट करें</h3>
+<p class="muted">एक साथ कई यूनिक QR ID बनाएं। इन्हें प्रिंट करके स्टिकर पर लगाएं। स्कैन करने पर ग्राहक/राइडर उस QR ID को अपने अकाउंट से लिंक कर सकेगा।</p>
+<div class="grid"><div><label>कितने QR चाहिए?</label><input id="qrBatchCount" type="number" min="1" max="100" value="10"></div><div><label>QR सीरीज (वैकल्पिक)</label><input id="qrPrefix" value="QSA" maxlength="8"></div></div>
+<button class="full green" id="generateQrBatch">यूनिक QR बनाएं</button>
+<button class="full secondary" id="printQrBatch">QR स्टिकर प्रिंट करें</button>
+<div id="qrBatch" class="profile"></div>
+<h3>राइडर रिकॉर्ड</h3><div id="records" class="profile"></div>
+</div></section>
+
+<section class="card"><h2>Emergency Helplines</h2><div id="helplines"></div><p class="notice">भारत में तत्काल आपात स्थिति में 112 पर कॉल करें। नंबर पर टैप करने से आपके फोन का dialer खुलेगा; कॉल करने से पहले नंबर जाँच लें। हेल्पलाइन की उपलब्धता राज्य के अनुसार बदल सकती है।</p></section>
+<footer>QR Saathi • Role-based app prototype</footer>
+</main>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, getDocs, query, where, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC_t37N28FZckwaLNidJv0eu3mEsWaIpU4",
+  authDomain: "qrsaathi-ee932.firebaseapp.com",
+  projectId: "qrsaathi-ee932",
+  storageBucket: "qrsaathi-ee932.firebasestorage.app",
+  messagingSenderId: "12407433537",
+  appId: "1:12407433537:web:1c22baaeb75c99d1c1d9c0",
+  measurementId: "G-XHN0QP9833"
+};
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id), valid=s=>/^[6-9]\d{9}$/.test((s||'').replace(/\D/g,''));
+let confirmation=null, verifier=null, currentUser=null, userRole='customer', riders=[], qrRegistry=[];
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function msg(t){alert(t)}
+function phoneE164(v){let n=(v||'').replace(/\D/g,'');return n.length===10?'+91'+n:(v||'');}
+function ensureRecaptcha(){if(!verifier){verifier=new RecaptchaVerifier(auth,'recaptcha-container', {size:'invisible'});}return verifier;}
+async function sendOtp(phone){if(!valid(phone))throw Error('सही 10 अंकों का भारतीय मोबाइल नंबर डालें।');confirmation=await signInWithPhoneNumber(auth,phoneE164(phone),ensureRecaptcha());}
+async function loginFlow(phone,code){if(!confirmation)throw Error('पहले OTP भेजें।');await confirmation.confirm(code);confirmation=null;}
+async function getRole(uid){const s=await getDoc(doc(db,'users',uid));return s.exists()?(s.data().role||'customer'):'customer';}
+async function loadData(){const qs=await getDocs(collection(db,'qrCodes'));qrRegistry=qs.docs.map(d=>({id:d.id,...d.data()}));const rs=await getDocs(collection(db,'riders'));riders=rs.docs.map(d=>({uid:d.id,...d.data()}));}
+function profileHtml(r){return `<h3>${esc(r.name)}</h3><p><b>गाड़ी:</b> ${esc(r.vehicle)}</p><p><b>इमरजेंसी संपर्क:</b> ${esc(r.emName)}</p><a class="btn green" href="tel:${String(r.phone||'').replace(/\D/g,'')}">राइडर को कॉल</a> <a class="btn red" href="tel:${String(r.emergency||'').replace(/\D/g,'')}">इमरजेंसी कॉल</a>`;}
+function renderRecords(){ $('records').innerHTML=riders.length?riders.map(r=>`<div class="line"><b>${esc(r.name)}</b> — ${esc(r.vehicle)}<br><small>${esc(r.phone)} · QR: ${esc(r.qrid||'अभी असाइन नहीं')}</small></div>`).join(''):'अभी कोई राइडर रजिस्टर नहीं है।'; }
+function makeQrUrl(id){let u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('qr',id);return u.toString();}
+function renderQrBatch(){const box=$('qrBatch');if(!box)return;if(!qrRegistry.length){box.innerHTML='अभी QR स्टिकर जनरेट नहीं किए गए हैं।';return;}box.innerHTML=qrRegistry.slice(-40).map(q=>`<div class="line" data-qr-id="${esc(q.id)}"><b>${esc(q.id)}</b> — ${q.status==='unused'?'Unused':'Linked'}<div id="qr_${esc(q.id)}" style="margin:8px 0"></div><small>${esc(makeQrUrl(q.id))}</small></div>`).join('');if(window.QRCode)qrRegistry.slice(-40).forEach(q=>{let el=$('qr_'+q.id);if(el)new QRCode(el,{text:makeQrUrl(q.id),width:120,height:120});});}
+window.editRider=()=>msg('रिकॉर्ड में बदलाव के लिए Admin panel से नया सुरक्षित अपडेट जारी किया जाएगा।');
+document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('active',x===b));['customer','rider','admin'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.role));});
+$('adminPin').closest('div')?.classList.add('hidden'); // old PIN control is disabled; Admin uses verified phone + server role.
+$('adminLogin').textContent='Admin के रूप में लॉगिन';
+$('customerOtp').onclick=async()=>{try{await sendOtp($('customerPhone').value);$('customerVerify').classList.remove('hidden');msg('OTP SMS भेज दिया गया है।');}catch(e){msg(e.message)}};
+$('customerVerifyBtn').onclick=async()=>{try{await loginFlow($('customerPhone').value,$('customerCode').value);currentUser=auth.currentUser;userRole=await getRole(currentUser.uid);await loadData();const id=$('customerQrid').value.trim().toUpperCase();if(!id)throw Error('पहले QR ID स्कैन/दर्ज करें।');const q=await getDoc(doc(db,'qrCodes',id));$('customerResult').classList.remove('hidden');$('nearbyFuel').classList.remove('hidden');if(q.exists()&&q.data().status==='linked'){$('customerResult').innerHTML='<p class="notice">यह QR पहले से लिंक है।</p>'+profileHtml(q.data().publicProfile||{});$('claimForm').classList.add('hidden');}else if(q.exists()&&q.data().status==='unused'){$('customerResult').innerHTML='<p class="notice">QR उपलब्ध है। अपनी जानकारी भरकर लिंक करें।</p>';$('claimForm').classList.remove('hidden');}else{$('customerResult').innerHTML='<p class="notice">QR ID उपलब्ध नहीं है। Admin से संपर्क करें।</p>';$('claimForm').classList.add('hidden');}}catch(e){msg(e.message)}};
+$('claimSave').onclick=async()=>{try{if(!currentUser)throw Error('पहले मोबाइल OTP सत्यापित करें।');const id=$('customerQrid').value.trim().toUpperCase();const r={name:$('claimName').value.trim(),vehicle:$('claimVehicle').value.trim().toUpperCase(),phone:currentUser.phoneNumber,whatsapp:$('claimWhatsapp').value.trim(),emName:$('claimEmName').value.trim(),emergency:$('claimEmergency').value.trim()};if(!r.name||!r.vehicle||!valid(r.emergency))throw Error('नाम, वाहन नंबर और सही इमरजेंसी नंबर भरें।');await runTransaction(db,async tx=>{const ref=doc(db,'qrCodes',id),s=await tx.get(ref);if(!s.exists()||s.data().status!=='unused')throw Error('यह QR उपलब्ध नहीं है।');tx.update(ref,{status:'linked',ownerUid:currentUser.uid,publicProfile:{name:r.name,vehicle:r.vehicle,emName:r.emName,emergency:r.emergency,phone:r.phone},linkedAt:serverTimestamp()});tx.set(doc(db,'riders',currentUser.uid),{...r,qrid:id,uid:currentUser.uid,createdAt:serverTimestamp()});});$('claimForm').classList.add('hidden');$('customerResult').innerHTML='<p class="notice">QR सफलतापूर्वक लिंक हो गया।</p>'+profileHtml({...r,phone:r.phone});}catch(e){msg(e.message)}};
+$('riderOtp').onclick=async()=>{try{await sendOtp($('riderPhone').value);$('riderVerify').classList.remove('hidden');msg('OTP SMS भेज दिया गया है।');}catch(e){msg(e.message)}};
+$('riderVerifyBtn').onclick=async()=>{try{await loginFlow($('riderPhone').value,$('riderCode').value);currentUser=auth.currentUser;const rq=query(collection(db,'riders'),where('phone','==',currentUser.phoneNumber));const ss=await getDocs(rq);if(ss.empty)throw Error('इस मोबाइल से कोई राइडर रिकॉर्ड नहीं मिला।');$('riderResult').classList.remove('hidden');$('riderResult').innerHTML=profileHtml(ss.docs[0].data());}catch(e){msg(e.message)}};
+$('adminLogin').onclick=async()=>{try{const phone=prompt('Admin का रजिस्टर्ड मोबाइल नंबर (+91 सहित या 10 अंक) डालें');if(!phone)return;await sendOtp(phone);const code=prompt('SMS में आया OTP डालें');if(!code)return;await loginFlow(phone,code);currentUser=auth.currentUser;userRole=await getRole(currentUser.uid);if(userRole!=='admin')throw Error('इस अकाउंट को Admin अनुमति नहीं मिली है।');await loadData();$('adminPanel').classList.remove('hidden');renderRecords();renderQrBatch();msg('Admin लॉगिन सफल।');}catch(e){msg(e.message)}};
+$('save').onclick=async()=>{try{if(userRole!=='admin'||!currentUser)throw Error('Admin लॉगिन आवश्यक है।');const r={name:$('name').value.trim(),vehicle:$('vehicle').value.trim().toUpperCase(),phone:phoneE164($('phone').value),whatsapp:$('whatsapp').value.trim(),emName:$('emName').value.trim(),emergency:$('emergency').value.trim(),qrid:$('qrid').value.trim().toUpperCase()};if(!r.name||!r.vehicle||!valid(r.phone)||!valid(r.emergency))throw Error('नाम, वाहन नंबर और सही मोबाइल/इमरजेंसी नंबर भरें।');const id=r.phone;await setDoc(doc(db,'riders',id),{...r,updatedAt:serverTimestamp()});$('msg').textContent='राइडर रिकॉर्ड Firestore में सेव हुआ।';await loadData();renderRecords();}catch(e){msg(e.message)}};
+$('assign').onclick=()=>msg('पहले राइडर रिकॉर्ड सेव करें; QR असाइनमेंट केवल Admin अनुमति से होगा।');
+$('generateQrBatch').onclick=async()=>{try{if(userRole!=='admin'||!currentUser)throw Error('Admin लॉगिन आवश्यक है।');let n=Math.max(1,Math.min(100,parseInt($('qrBatchCount').value||'10',10)));let prefix=($('qrPrefix').value||'QSA').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)||'QSA';let base=Date.now();for(let i=0;i<n;i++){let id=prefix+String(base+i).slice(-8);await setDoc(doc(db,'qrCodes',id),{status:'unused',createdAt:serverTimestamp()});}await loadData();renderQrBatch();msg(n+' QR IDs Firestore में बन गईं।');}catch(e){msg(e.message)}};
+$('printQrBatch').onclick=()=>{renderQrBatch();setTimeout(()=>window.print(),500)};
+const scannedQr=new URLSearchParams(location.search).get('qr');if(scannedQr)$('customerQrid').value=scannedQr.toUpperCase();
+const lines=[['राष्ट्रीय आपातकालीन सेवा','112'],['फायर ब्रिगेड','101'],['एम्बुलेंस','108'],['महिला हेल्पलाइन','181'],['UP महिला पावर लाइन','1090'],['चाइल्ड हेल्पलाइन','1098'],['साइबर अपराध','1930'],['राष्ट्रीय राजमार्ग सहायता','1033']];$('helplines').innerHTML=lines.map(x=>`<div class="helpline"><b>${x[0]}</b><a href="tel:${x[1]}">${x[1]} ☎</a></div>`).join('');
+const rec=document.createElement('div');rec.id='recaptcha-container';document.querySelector('main').appendChild(rec);
+onAuthStateChanged(auth,async u=>{currentUser=u;if(u){userRole=await getRole(u.uid).catch(()=> 'customer');}});
+</script><footer>इंस्टॉल करने के लिए Chrome मेन्यू में “Add to Home screen” / “Install app” चुनें।</footer></body></html>

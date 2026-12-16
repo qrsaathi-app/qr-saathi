@@ -1,0 +1,24 @@
+{
+  "name": "QR Saathi – Vehicle & Passenger Safety",
+  "short_name": "QR Saathi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f5fa",
+  "theme_color": "#123b70",
+  "description": "Vehicle identity, emergency contacts and nearby fuel stations.",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

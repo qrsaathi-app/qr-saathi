@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // Create/assign roles only in Firebase Console or trusted server; never from the client.
+      allow write: if isAdmin() && request.resource.data.role in ['admin','rider','customer'];
+    }
+    // qrCodes documents contain ONLY fields needed for public emergency display.
+    match /qrCodes/{qrId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        signedIn() && resource.data.status == 'unused'
+        && request.resource.data.status == 'linked'
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.auth.token.phone_number != null
+        && request.resource.data.publicProfile.phone == request.auth.token.phone_number
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','ownerUid','publicProfile','linkedAt'])
+      );
+    }
+    match /riders/{uid} {
+      allow read: if isAdmin() || (signedIn() && resource.data.phone == request.auth.token.phone_number);
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}
