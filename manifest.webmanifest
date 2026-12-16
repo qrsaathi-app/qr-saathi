@@ -1,4 +1,4 @@
-{
+p{
   "name": "QR Saathi – Vehicle & Passenger Safety",
   "short_name": "QR Saathi",
   "start_url": "./",
@@ -9,13 +9,13 @@
   "description": "Vehicle identity, emergency contacts and nearby fuel stations.",
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
